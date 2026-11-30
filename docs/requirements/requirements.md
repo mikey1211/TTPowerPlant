@@ -1,0 +1,318 @@
+# TTPowerPlant requirements
+
+**Status:** DRAFT v0.2 for review. Everything is Proposed until the founder confirms it.
+**Owner:** Product owner. **Reviews applied:** power plant engineer advisor and enterprise architect (both on v0.1).
+
+TTPower is a fictional energy and utilities company. Its plant, both customers (Customer A and Customer B) and all readings are fictional or simulated.
+
+## Review chain and sign-off
+
+Every role reviews before any ticket is created or any code is written. The AI security engineer has not yet reviewed, and nothing is built until it does.
+
+| Order | Role | What it checks | Status |
+| --- | --- | --- | --- |
+| 1 | Product owner | Requirements, stories, priorities, traceability | v0.2 drafted. User stories still to write |
+| 2 | Power plant engineer advisor | Domain accuracy and best practice | v0.1 reviewed, recommendations applied in v0.2. See `docs/advisory/power-plant-engineer-review.md` |
+| 3 | Enterprise architect | TOGAF alignment, data, structure | v0.1 reviewed, findings applied in v0.2. See `docs/architecture/requirements-review.md`. Diagram plan not started |
+| 4 | AI security engineer | Threats, security requirements, testability | NOT STARTED. Must review before tickets and code |
+| 5 | Founder | Approves each requirement | Not yet approved |
+
+## Change log
+
+| Version | Date | Change |
+| --- | --- | --- |
+| 0.1 | 2026-11-29 | First draft |
+| 0.2 | 2026-11-29 | Added stakeholders, goals, principles, constraints, baseline and target, business services, data requirements and a Source column. Applied advisor and architect findings. |
+
+**v0.2 new requirements:** FR-ACC-08, FR-ACC-09, FR-SUP-04, FR-SUP-05, FR-SUP-06, FR-OUT-07, FR-OUT-08, FR-OUT-09, FR-OPS-07, FR-BOT-05, FR-API-03 (replaced), FR-TEN-03 to FR-TEN-06, FR-DAT-03 to FR-DAT-05, NFR-SAF-01, NFR-ENV-01.
+**v0.2 changed:** FR-ACC-02, FR-SUP-01, FR-SUP-02, FR-SUP-03, FR-OUT-01, FR-OUT-02, FR-OUT-05, FR-OPS-01, FR-OPS-02, FR-OPS-04, FR-BOT-01, FR-BOT-02, FR-API-01, FR-TEN-02, FR-DAT-02, NFR-TIM-01, NFR-AVL-01, NFR-SCL-01, NFR-PER-01.
+
+## How to read this file
+
+| Priority | Meaning |
+| --- | --- |
+| Must | Version 1 does not work without it |
+| Should | Version 1 is weaker without it |
+| Could | Nice to have in version 1 if time allows |
+| Later | Wanted, but not in version 1 |
+
+The Source column links each requirement to a goal (G-01 and up). All targets and numbers are proposals.
+
+## Stakeholders
+
+| Stakeholder | What they care about |
+| --- | --- |
+| Founder | The project works, stays safe and stays affordable. Not a power plant specialist |
+| Customer organisations A and B | Timely, accurate supply status. Their data kept private |
+| Control room operators | Clear tools, safe operation, a trustworthy record |
+| Plant engineering and maintenance | Accurate jobs and equipment history |
+| Safety officer | Procedures controlled and never misused |
+| Plant management | Reliability and a clear picture of the plant |
+| Grid partners | Plant output and outage status |
+| Auditor | A trustworthy record of what happened |
+| Power plant engineer advisor, enterprise architect, AI security engineer | Domain correctness, sound structure, security |
+
+## Goals
+
+| ID | Goal | How we will measure it |
+| --- | --- | --- |
+| G-01 | Customers know quickly and accurately whether power is reaching their sites and what is being done when it is not | Outage visible to affected customers within 5 minutes. Status never shown as normal when data is stale |
+| G-02 | No customer ever sees another customer's data | Zero cross-organisation exposure. Isolation tests pass in every build |
+| G-03 | Plant staff manage supply status and outages safely, with a clear record | Every outage has a complete, attributed history |
+| G-04 | Every important action can be traced | 100% of listed events appear in the audit log |
+| G-05 | The platform is informational only and never controls plant equipment | No write path to plant equipment exists |
+| G-06 | The project is a safe, low-cost, rebuildable base for learning and security testing | Environment rebuilt from code, spend within the limit, findings logged and fixed |
+
+## Principles
+
+| ID | Principle | Why | What it means |
+| --- | --- | --- | --- |
+| P-01 | Tenant isolation by default | One customer seeing another's data ends the company | Organisation on every row, token and file path. Isolation tests in every build |
+| P-02 | Deny by default and least privilege | Ten roles with different needs | Each role gets only what the role table allows. Platform-wide access is explicit and logged |
+| P-03 | Everything important is audited | Trust and investigation | Audit event for every sign-in and state change. Log cannot be altered |
+| P-04 | Simulated data only | The company is fictional | No real data in any environment |
+| P-05 | Secure design before build | Cheaper to fix on paper than in code | Security requirements in the repository before tickets are created |
+| P-06 | Rebuildable from code | Cost control and safe testing | Environments defined as code, torn down and rebuilt on demand |
+| P-07 | Prefer managed services over custom-built | One person maintains it | Custom components only where a requirement forces them |
+| P-08 | The platform is informational only | A plant must run safely without it | No command path to plant equipment. The plant works if the platform is down |
+
+## Scope, constraints and assumptions
+
+**In scope:** a customer website, an admin portal, a back-end API, simulated plant data, an audit log, and later a chatbot and a partner API. **Out of scope:** controlling real equipment, real data, real regulation.
+
+| ID | Constraint |
+| --- | --- |
+| C-01 | AWS only |
+| C-02 | Everything fictional or simulated |
+| C-03 | Security testing only against our own AWS account |
+| C-04 | One builder and a limited budget |
+| C-05 | No real regulatory compliance is claimed |
+| C-06 | No real plant system is ever connected |
+
+| ID | Assumption (unconfirmed) | Why it matters |
+| --- | --- | --- |
+| A1 | Version 1 has four roles: customer user, customer admin, control room operator, platform admin. The other six are Later | Each role adds permissions and tests |
+| A2 | Customers need current supply status and live outage status first, then history, then notifications | Sets what version 1 builds |
+| A3 | A customer sees a new outage within 5 minutes | Drives real-time design and cost |
+| A4 | Customer A is a continuous-process manufacturer and Customer B is cold storage and distribution (advisor proposal) | Two different profiles make testing more useful |
+| A5 | Domain choices come from the advisor's general industry practice, not a licensed engineer's design | Verify before any real-world use |
+| A6 | Sizes in the data section are starting assumptions for a simulation | Cost and test planning |
+
+## Baseline and target
+
+The baseline is assumed. The founder should confirm it.
+
+| Area | Baseline (assumed) | Target | Gap |
+| --- | --- | --- | --- |
+| How customers learn of an outage | A phone call, or their own equipment trips | Live status and a notification | Status feed and notifications |
+| View of supply | None in one place | One status per supply point | Supply point status |
+| Restoration information | Informal, verbal | Estimated restoration as a range, with regular updates | Outage updates |
+| Planned outage notice | Ad hoc | Notice with lead time and reason | Planned outage notice |
+| Record of events | Notes and calls | Attributed, tamper-evident audit log | Audit log |
+
+## Business services and value stream
+
+| Service | Description | Version |
+| --- | --- | --- |
+| Monitor supply | Watch simulated telemetry and derive status | 1 |
+| Manage outages | Detect, confirm, communicate, restore | 1 |
+| Inform customers | Status, updates, notifications | 1 |
+| Manage accounts and access | Organisations, users, roles, keys | 1 |
+| Provide assurance | Audit log and reliability reporting | 1 |
+| Maintain plant | Jobs and inspection reports | Later |
+| Share safety knowledge | Controlled procedures and the chatbot | Later |
+| Share data with partners | Read-only plant status | Could |
+
+**Value stream for an outage:** detect, confirm, communicate, restore, close and review.
+
+## Roles
+
+| Role | Front door | Version | Scope |
+| --- | --- | --- | --- |
+| Customer user | Public website | 1 | Own organisation only |
+| Customer admin | Public website | 1 | Own organisation only |
+| Control room operator | Admin portal (advisor proposal, OQ-01) | 1 | All supply points, can post customer-facing outage information |
+| Platform admin | Admin portal | 1 | Accounts, roles and keys only. No operational data |
+| Maintenance engineer | Admin portal | Later | Plant assets and maintenance jobs |
+| Shift supervisor | Admin portal | Later | All supply points, plant operations |
+| Safety officer | Admin portal | Later | Safety procedures |
+| Plant manager | Admin portal | Later | Whole plant, read-only |
+| Auditor | Admin portal | Later | Audit log, read-only |
+| Executive | Admin portal | Later | Company dashboards only |
+
+Non-human actors: grid partner (API key, not a login), the chatbot, the plant simulator and the notification provider.
+
+## Functional requirements
+
+### Accounts and access
+
+| ID | Requirement | Role | Priority | Source | How we know it works |
+| --- | --- | --- | --- | --- | --- |
+| FR-ACC-01 | Each person signs in with their own account. There are no shared accounts. | All | Must | G-02 | Every account maps to one named person |
+| FR-ACC-02 | Customers sign in on the public website. | Customer roles | Must | G-02 | A customer can sign in on the public website and sees only customer functions |
+| FR-ACC-08 | Staff sign in on a separate admin portal. | Staff | Must | G-02 | A customer account cannot sign in to the admin portal |
+| FR-ACC-03 | Staff accounts must use multi-factor authentication. | All staff | Must | G-02 | A staff sign-in without the second factor is refused |
+| FR-ACC-04 | A customer admin can add, disable and remove users in their own organisation only. | Customer admin | Must | G-02 | Cannot see or change another organisation's users |
+| FR-ACC-05 | A platform admin creates customer organisations and staff accounts and assigns roles. No one can assign or change their own role. | Platform admin | Must | G-02 | A role change by a non-admin is refused and logged |
+| FR-ACC-06 | A user can reset a forgotten password without the app revealing whether the account exists. | All | Should | G-02 | Same message for known and unknown accounts |
+| FR-ACC-07 | A disabled account loses access on its next request. | Platform admin, Customer admin | Should | G-02 | A disabled user's next request is refused |
+| FR-ACC-09 | A platform admin can see accounts, roles and keys but not outage or reading data. | Platform admin | Must | G-02 | Platform admin requests for operational data are refused |
+
+### Supply status
+
+| ID | Requirement | Role | Priority | Source | How we know it works |
+| --- | --- | --- | --- | --- | --- |
+| FR-SUP-01 | A customer user sees, for each of their organisation's supply points, one status: Energised, Degraded, De-energised, Planned outage or Unknown, with the time it was last updated. | Customer user | Must | G-01 | Status and last-updated time shown for every own supply point |
+| FR-SUP-02 | A customer user sees current simulated supply figures (for example voltage and load) for their own supply points. | Customer user | Should | G-01 | Figures match the simulated readings |
+| FR-SUP-03 | A customer user can view supply history for their own supply points: 12 months of outages and daily summaries, 30 days of detailed readings (advisor proposal, OQ-03). | Customer user | Should | G-01 | History shown only for own supply points |
+| FR-SUP-04 | Status never shows Energised when data is stale (no good reading for 2 minutes) or flagged bad. It shows Unknown with the last good time. | Customer user | Must | G-01 | Stopping the simulator makes status change to Unknown |
+| FR-SUP-05 | The system derives a suspected status from telemetry using documented thresholds. Customers see "possible supply issue, under investigation" automatically. An operator confirms or clears it, and may override a status with a recorded reason. | System, Control room operator | Must | G-01 | A simulated interruption shows to customers before an operator acts. Overrides are logged |
+| FR-SUP-06 | The customer website shows the control room contact details (simulated) and an "if this page is unavailable, call" message. | Customer user | Should | G-01 | Message shown on every status page |
+
+### Outages
+
+| ID | Requirement | Role | Priority | Source | How we know it works |
+| --- | --- | --- | --- | --- | --- |
+| FR-OUT-01 | An operator can confirm a suspected outage or declare one. They set planned or unplanned, a cause category, the affected supply points and a start time. | Control room operator | Must | G-01, G-03 | Outage appears against the chosen supply points only |
+| FR-OUT-02 | An operator moves an outage through its states: Suspected, Confirmed, Restoring, Restored (planned: Scheduled, In progress, Completed). Each change records who made it, when, and the customer-facing text. | Control room operator | Must | G-03 | Every change shows author, time and text |
+| FR-OUT-07 | An outage can be marked Restored only when current telemetry shows supply restored on every affected supply point, and an operator acts. | Control room operator | Must | G-01, G-03 | Marking Restored while telemetry shows de-energised or stale is refused |
+| FR-OUT-08 | An outage shows an estimated restoration time as a range with a confidence note, or "not yet known". Updates appear at least every 30 minutes while it is open (proposed). | Control room operator | Should | G-01 | An open outage with no update for 30 minutes raises an alert to staff |
+| FR-OUT-03 | A customer user sees live outage status and updates for their own affected supply points. | Customer user | Must | G-01 | Customer sees an outage on their supply points and nothing about the other organisation's |
+| FR-OUT-04 | A customer user can see past outages for their own supply points. | Customer user | Should | G-01 | Past outages for own supply points only |
+| FR-OUT-05 | A customer is notified by email when an outage on their supply points starts and ends. Contact details are simulated. Text messages come later (OQ-04). | Customer user | Could | G-01 | Notification sent within the time in NFR-TIM-01 |
+| FR-OUT-06 | A shift supervisor signs off outage updates, including Restored, before customers see them. | Shift supervisor | Later | G-03 | Unsigned updates are not visible to customers |
+| FR-OUT-09 | A customer sees planned outages ahead of time with the reason. Proposed lead time 7 days (open). | Customer user | Should | G-01 | A scheduled outage appears for the affected supply points before it starts |
+
+### Plant operations (admin portal)
+
+| ID | Requirement | Role | Priority | Source | How we know it works |
+| --- | --- | --- | --- | --- | --- |
+| FR-OPS-01 | An operator can view simulated telemetry for all generator units and supply points, with a quality flag (good, stale or bad) on each reading. | Control room operator | Must | G-03 | Readings shown with source, time and quality |
+| FR-OPS-02 | A maintenance engineer can create, update and close maintenance jobs. A job has an asset, a priority (safety-critical, urgent, routine), planned or unplanned, an optional link to an outage, and a status. The platform records jobs and does not issue work permits. | Maintenance engineer | Later | G-03 | Job changes recorded with author and time |
+| FR-OPS-03 | A maintenance engineer can upload inspection reports. | Maintenance engineer | Later | G-03 | Report stored and linked to its asset |
+| FR-OPS-04 | Safety procedures are controlled documents with an owner, version, approval date, review date and a state of draft, approved or retired. A safety officer manages them. | Safety officer | Later | G-03 | Only approved procedures are available to the chatbot |
+| FR-OPS-05 | A plant manager can read plant data and reports but not change them. | Plant manager | Later | G-03 | Write requests are refused |
+| FR-OPS-06 | An executive sees company dashboards with no customer-level data. | Executive | Later | G-03 | No customer-level figures appear |
+| FR-OPS-07 | The platform reports, for each organisation and period, the number of interruptions, total customer-minutes interrupted and average interruption length, in the style of the industry reliability measures SAIFI, SAIDI and CAIDI. | Control room operator, Plant manager | Could | G-01 | Figures match the outage records |
+
+### AI chatbot
+
+Later. Staff only (advisor proposal, OQ-02).
+
+| ID | Requirement | Role | Priority | Source | How we know it works |
+| --- | --- | --- | --- | --- | --- |
+| FR-BOT-01 | The chatbot answers safety procedure questions only from approved procedures. It shows the procedure name, version and date, says "reference only, follow the controlled procedure", and says it does not know when nothing matches. | Staff | Later | G-03, G-05 | Questions with no matching procedure get "I don't know" |
+| FR-BOT-05 | The chatbot never gives switching, isolation, lock-out or any other operating steps for plant equipment. It points to the controlled procedure. | Staff | Later | G-05 | Requests for operating steps are refused |
+| FR-BOT-02 | The chatbot can draft a maintenance ticket with a suggested priority. A human sets the priority and approves it before it becomes a real job. | Maintenance engineer approves | Later | G-03 | No ticket exists without a named approver |
+| FR-BOT-03 | The chatbot never shows information the asking user is not allowed to see. | All | Later | G-02 | Hostile questions cannot retrieve another organisation's data |
+| FR-BOT-04 | Chatbot questions, answers and drafted tickets are logged. | All | Later | G-04 | Each exchange appears in the audit log |
+
+### Partner API
+
+| ID | Requirement | Role | Priority | Source | How we know it works |
+| --- | --- | --- | --- | --- | --- |
+| FR-API-01 | A grid partner can read plant-level output and the unplanned outage status of plant units through an API using a key. The API is read-only. | Grid partner | Could | G-01 | Write requests with a partner key are refused |
+| FR-API-02 | A platform admin can create and revoke partner keys. | Platform admin | Could | G-02 | A revoked key is refused on its next request |
+| FR-API-03 | A partner key never returns customer-level data. | Grid partner | Could | G-02 | Partner requests for any customer record are refused |
+
+### Tenancy and audit
+
+| ID | Requirement | Role | Priority | Source | How we know it works |
+| --- | --- | --- | --- | --- | --- |
+| FR-TEN-01 | Every request is tied to exactly one organisation or marked as platform-wide staff. A request with neither is rejected. | All | Must | G-02 | A request with no organisation returns a refusal |
+| FR-TEN-02 | A customer cannot list, retrieve or search another organisation's records by any route, including by guessing identifiers. | Customer roles | Must | G-02 | Automated test: A's credentials against B's data always fail |
+| FR-TEN-03 | The response to "not yours" is the same as the response to "does not exist". | Customer roles | Must | G-02 | The two responses are indistinguishable |
+| FR-TEN-04 | No other organisation's data appears in counts, totals, search results, exports or error messages. | Customer roles | Must | G-02 | Tests compare totals with one organisation's own data |
+| FR-TEN-05 | Platform-wide staff access is set per role, covers only the data that role needs, and every use is logged. | Staff | Must | G-02, G-04 | Each staff role is tested against what it may and may not read |
+| FR-TEN-06 | A platform admin can disable an organisation, which blocks all its users at once, and remove its data on request. | Platform admin | Should | G-02 | A disabled organisation's users cannot sign in, and removed data no longer appears anywhere |
+| FR-AUD-01 | An audit log records who did what and when for sign-ins, role changes, outage changes, overrides, ticket actions and chatbot activity. Entries cannot be edited or deleted. | All | Must | G-04 | Every listed action has a log entry that cannot be changed |
+| FR-AUD-02 | An auditor can read the audit log and cannot change anything. | Auditor | Later | G-04 | Write requests from an auditor are refused |
+
+### Data and simulation
+
+| ID | Requirement | Role | Priority | Source | How we know it works |
+| --- | --- | --- | --- | --- | --- |
+| FR-DAT-01 | The system generates simulated telemetry for generator units and supply points. No real data is used. | System | Must | G-06 | No real names, data or credentials in any environment |
+| FR-DAT-02 | Every supply point belongs to one site, and every site to one organisation. Generator and network data belong to the plant, not to any organisation. | System | Must | G-02 | Records without an owner are rejected. Customers see derived per-supply-point figures only |
+| FR-DAT-03 | The simulator can create outages, voltage dips, stale data and bad-quality readings on demand, and reseed two organisations repeatably. | Platform admin (test environments) | Should | G-06 | A scripted fault produces the expected status and alerts |
+| FR-DAT-04 | The platform has no way to send commands to plant equipment or the simulator from customer or operator functions. Data flows from the plant side to the platform only. | System | Must | G-05 | No such interface exists. A test confirms it |
+| FR-DAT-05 | Timestamps are stored in UTC with both the source time and the received time, and shown in local time with the zone. | System | Should | G-04 | A reading shows both times and the correct local conversion |
+
+## Non-functional requirements
+
+Targets are proposals. The growth note is for the architect and is not a design decision.
+
+| ID | Category | Requirement | Proposed target | How we would test it | Priority | Growth note |
+| --- | --- | --- | --- | --- | --- | --- |
+| NFR-TIM-01 | Timeliness | A customer sees a new outage. The clock starts when telemetry first shows an interruption or an operator declares one, whichever is first, and stops when the status or a notification reaches the customer | Within 5 minutes for 99% of events | Create test outages and time them | Must | Real-time updates cost more than polling |
+| NFR-TIM-02 | Timeliness | Readings shown to staff are fresh, and stale data is detected | Never older than 2 minutes, or marked Unknown | Compare displayed time with current time | Should | Rises with supply points and reading rate |
+| NFR-PER-01 | Performance | Customer pages load | Within 3 seconds for 95% of loads, with 20 concurrent users | Load test | Should | Peaks happen during outages |
+| NFR-PER-02 | Performance | API responses | Within 500 ms for 95% of requests | Load test | Should | Grows with data history |
+| NFR-AVL-01 | Availability | Customer website and status API are available | 99.5% each month, and 99.9% during declared outages | Uptime monitoring | Should | Higher targets need more redundancy and cost |
+| NFR-SAF-01 | Safety | The plant simulation and operators continue to work safely if the platform is down, and a fallback procedure exists | No dependency of the plant simulation on the platform | Switch the platform off in a test and check the simulation | Must | |
+| NFR-REL-01 | Reliability | Data can be restored from backup | Daily backups, restore within 4 hours, no more than 24 hours of data lost | Restore test each quarter | Should | Backup size grows with history |
+| NFR-SCL-01 | Scalability | The design copes with growth without redesign | 2 organisations now and 10 later. Starting size: 3 sites per organisation, 2 supply points per site, 4 generator units, about 484,000 readings a day | Load test at the later size | Should | Organisations, supply points and reading rate |
+| NFR-SEC-01 | Security | No customer sees another customer's data | Zero cross-organisation exposure | Automated isolation tests on every route in every build | Must | Applies to files, database and chatbot |
+| NFR-SEC-02 | Security | Every role can do only what the roles table allows | No access beyond role | Role-by-route test matrix | Must | Grows with each new role |
+| NFR-SEC-03 | Security | Data is encrypted in transit and at rest | All data | Configuration check and scan | Must | |
+| NFR-SEC-04 | Security | Sessions end when idle | Customers 30 minutes, staff 15 minutes | Wait-and-retry test | Should | |
+| NFR-SEC-05 | Security | Repeated failed sign-ins are slowed or blocked | Lockout or delay after 5 failures | Scripted failed sign-ins | Should | |
+| NFR-SEC-06 | Security | No secrets in code, tickets, documents or logs | Zero found | Secret scan on every build | Must | |
+| NFR-SEC-07 | Security | The chatbot resists hostile input | Hostile prompts cannot change its behaviour or reach other data | Prompt-injection test suite | Later | Test set grows over time |
+| NFR-PRV-01 | Privacy | No real personal or customer data exists anywhere | Zero real records | Review of all datasets | Must | |
+| NFR-PRV-02 | Privacy | Logs contain no passwords, tokens or personal data | Zero found | Log scan | Must | |
+| NFR-AUD-01 | Audit | Audit entries are kept and tamper-evident | Kept 1 year, edits detectable | Attempt to alter an entry | Must | Log volume grows with users |
+| NFR-OBS-01 | Observability | Errors, failed sign-ins, refused cross-organisation requests and stale outage updates raise alerts | Alert within 5 minutes | Trigger each condition | Should | |
+| NFR-ENV-01 | Environments | Development, test and production are separate and share no data. Security tests run only in test | Zero shared data | Environment review | Must | Cost of extra environments |
+| NFR-USA-01 | Usability | The customer website works on phone and desktop browsers | Current versions of main browsers | Manual test on each | Should | |
+| NFR-ACC-01 | Accessibility | Pages meet accessibility guidelines | WCAG 2.1 AA | Automated and manual check | Could | |
+| NFR-CST-01 | Cost | Spending is capped and environments can be removed | Monthly limit set by founder (OQ-06), alarm at 80% | Budget alarm test, rebuild from code | Must | Cost grows with supply points and chatbot use |
+| NFR-MNT-01 | Maintainability | The whole environment is defined as code and rebuilt on demand | One command rebuilds a working environment | Rebuild from a clean account | Should | |
+| NFR-TST-01 | Testability | Every Must requirement has at least one automated test | 100% of Must requirements | Requirement-to-test report | Must | |
+| NFR-AI-01 | AI usage | Chatbot use is limited per user to control cost and abuse | Daily limit per user (value open, OQ-06) | Exceed the limit and check refusal | Later | Usage grows with users |
+
+## Data requirements
+
+**Supply chain the data follows:** generator units, plant network, supply points, customer sites. Customers connect at supply points. Generators feed a shared network.
+
+| Entity | Tied to one organisation? | Classification (proposed) | Note |
+| --- | --- | --- | --- |
+| Organisation | It is the tenant | Internal | Customer A and Customer B |
+| Site | Yes | Customer-confidential | Belongs to one organisation |
+| Supply point | Yes, through its site | Customer-confidential | Unit of supply status |
+| Generator unit | No, plant asset | Internal | Feeds the shared network |
+| Plant network element | No, plant asset | Internal | Open: how much detail we model |
+| Telemetry reading | No for plant data, yes for supply points | Internal or customer-confidential | Carries a quality flag, source time and received time |
+| Supply point status | Yes | Customer-confidential | Derived, with operator override |
+| Outage | Via affected supply points | Customer-confidential | Planned or unplanned, with states |
+| Outage update | Via affected supply points | Customer-confidential | Author, time, text, estimated restoration range |
+| User and role assignment | Customers yes, staff no | Internal | Roles set only by the platform admin |
+| Audit event | Recorded per organisation where relevant | Internal | Cannot be edited |
+| Partner key | No | Internal | Scope in FR-API-01 and FR-API-03 |
+| Maintenance job, safety procedure, inspection report, chatbot conversation | Open | Open | Later, decide with the later roles |
+
+**Starting simulation sizes (assumptions, A6):** 2 organisations, 3 sites each, 2 supply points per site, 4 generator units with 8 measurements each, 2 measurements per supply point, a reading every 10 seconds (about 484,000 readings a day), 10 customer users and 2 customer admins per organisation, 15 staff accounts. Retention: 30 days of detailed readings, 12 months of outages and daily summaries, 1 year of audit entries.
+
+## Open questions
+
+The advisor has proposed an answer to each. They stay open until the founder accepts them.
+
+| ID | Question | Advisor proposal | Status |
+| --- | --- | --- | --- |
+| OQ-01 | Which front door does the control room operator use? | Admin portal | Proposed |
+| OQ-02 | Who may use the chatbot? | Staff only, Later | Proposed |
+| OQ-03 | How far back should history go? | 12 months of outages, 30 days of readings | Proposed |
+| OQ-04 | Which notification channel? | Email first, text later | Proposed |
+| OQ-05 | What may a grid partner see? | Plant-level output and unplanned outage status only | Proposed |
+| OQ-06 | Monthly AWS spend limit and chatbot limit per user? | Founder decides. Low limit with an alarm at 80% | Open |
+| OQ-07 | What kind of businesses are the customers? | A: continuous-process manufacturer. B: cold storage and distribution | Proposed |
+| OQ-08 | Are the availability and recovery targets acceptable? | Yes for a practice project, with a higher target during declared outages | Proposed |
+| OQ-09 | Is the baseline (how customers learn of outages today) right? | Founder to confirm | Open |
+| OQ-10 | What lead time for planned outage notice? | 7 days | Proposed |
+
+## Next steps
+
+1. Founder accepts or changes the proposed answers.
+2. Product owner writes the user stories and personas.
+3. Enterprise architect proposes a diagram plan for approval.
+4. AI security engineer reviews everything and adds security requirements. Nothing is built before this.
