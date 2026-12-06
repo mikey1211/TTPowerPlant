@@ -1,6 +1,7 @@
 # TTPowerPlant: requirements backlog for Jira
 
 **Status:** DRAFT, gated. Generated from `docs/requirements/requirements.md` v0.2. All items are Proposed.
+**Change history:** 2026-12-06, principles P-09 and P-10 added from requirements v0.2.1. No other item changed.
 
 TTPower is a fictional energy and utilities company. Its plant, customers and all data are fictional or simulated.
 
@@ -291,6 +292,8 @@ Every role reviews before any ticket is created or any code is written. The AI s
 | P-06 | Rebuildable from code | Cost control and safe testing | Environments defined as code, torn down and rebuilt on demand |
 | P-07 | Prefer managed services over custom-built | One person maintains it | Custom components only where a requirement forces them |
 | P-08 | The platform is informational only | A plant must run safely without it | No command path to plant equipment. The plant works if the platform is down |
+| P-09 | Design for production, deploy on demand | The design must be complete and credible, but it does not need to run all the time | One architecture and one codebase describe the full production system. Environments differ only by configuration over the same modules: production (documented, not run), demo (one account, small sizes, created before a demonstration and destroyed after), showcase (static front end and recorded walkthrough, always on) and local (laptop). Detail is in the deployment profiles document, still to be written |
+| P-10 | Security is identical in every environment | A weaker demo teaches the wrong design and can expose real accounts | Authentication and MFA, authorisation, customer separation, encryption, audit logging, least privilege and secrets do not vary by profile. No setting skips a control. The one recorded exception is D-38 in the founder decision pack |
 
 ### Scope, constraints and assumptions
 
