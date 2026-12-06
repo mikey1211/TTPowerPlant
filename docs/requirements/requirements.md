@@ -1,6 +1,6 @@
 # TTPowerPlant requirements
 
-**Status:** DRAFT v0.2 for review. Everything is Proposed until the founder confirms it.
+**Status:** DRAFT v0.2.1 for review. Everything is Proposed until the founder confirms it.
 **Owner:** Product owner. **Reviews applied:** power plant engineer advisor and enterprise architect (both on v0.1).
 
 TTPower is a fictional energy and utilities company. Its plant, both customers (Customer A and Customer B) and all readings are fictional or simulated.
@@ -23,6 +23,7 @@ Every role reviews before any ticket is created or any code is written. The AI s
 | --- | --- | --- |
 | 0.1 | 2026-11-29 | First draft |
 | 0.2 | 2026-11-29 | Added stakeholders, goals, principles, constraints, baseline and target, business services, data requirements and a Source column. Applied advisor and architect findings. |
+| 0.2.1 | 2026-12-06 | Added principles P-09 and P-10 (design for production, deploy on demand; security identical in every environment). No other item changed. |
 
 **v0.2 new requirements:** FR-ACC-08, FR-ACC-09, FR-SUP-04, FR-SUP-05, FR-SUP-06, FR-OUT-07, FR-OUT-08, FR-OUT-09, FR-OPS-07, FR-BOT-05, FR-API-03 (replaced), FR-TEN-03 to FR-TEN-06, FR-DAT-03 to FR-DAT-05, NFR-SAF-01, NFR-ENV-01.
 **v0.2 changed:** FR-ACC-02, FR-SUP-01, FR-SUP-02, FR-SUP-03, FR-OUT-01, FR-OUT-02, FR-OUT-05, FR-OPS-01, FR-OPS-02, FR-OPS-04, FR-BOT-01, FR-BOT-02, FR-API-01, FR-TEN-02, FR-DAT-02, NFR-TIM-01, NFR-AVL-01, NFR-SCL-01, NFR-PER-01.
@@ -75,6 +76,8 @@ The Source column links each requirement to a goal (G-01 and up). All targets an
 | P-06 | Rebuildable from code | Cost control and safe testing | Environments defined as code, torn down and rebuilt on demand |
 | P-07 | Prefer managed services over custom-built | One person maintains it | Custom components only where a requirement forces them |
 | P-08 | The platform is informational only | A plant must run safely without it | No command path to plant equipment. The plant works if the platform is down |
+| P-09 | Design for production, deploy on demand | The design must be complete and credible, but it does not need to run all the time | One architecture and one codebase describe the full production system. Environments differ only by configuration over the same modules: production (documented, not run), demo (one account, small sizes, created before a demonstration and destroyed after), showcase (static front end and recorded walkthrough, always on) and local (laptop). Detail is in the deployment profiles document, still to be written |
+| P-10 | Security is identical in every environment | A weaker demo teaches the wrong design and can expose real accounts | Authentication and MFA, authorisation, customer separation, encryption, audit logging, least privilege and secrets do not vary by profile. No setting skips a control. The one recorded exception is D-38 in the founder decision pack |
 
 ## Scope, constraints and assumptions
 
