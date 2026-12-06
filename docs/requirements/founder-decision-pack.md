@@ -480,8 +480,31 @@ Recorded 2026-12-06. IDs continue from D-33. All are founder decisions unless ma
 | D-34 | The project is a portfolio piece. The platform design uses EKS on Fargate, with Lambda only for event-driven work | Founder, 2026-12-06 | Replaces the Lambda-centred HLD drafted on 2026-12-06. P-07 now reads as managed services where they show sound design |
 | D-35 | Design for production, deploy on demand. One architecture and one codebase. Profiles: production (documented, not run), demo, showcase, local. Security never differs between profiles | Founder, 2026-12-06 | Adds P-09 and P-10. NFR-ENV-01 and D-29 will be reworded in v0.3 to apply to the production design, with the demo as a recorded exception |
 | D-36 | Infrastructure as code uses Terraform, with one settings file per profile over shared modules | Founder, 2026-12-06 | Replaces the unverified CDK default in the advisor briefing |
-| D-37 | AWS region: the region closest to the founder. The founder did not name it. My reading is us-east-1 (N. Virginia). Unverified, to be confirmed before any deployment | Founder, 2026-12-06 | Settles the open region question except for the confirmation |
+| D-37 | AWS region: us-east-1 (N. Virginia). The founder asked for the closest region and confirmed us-east-1 | Founder, 2026-12-06 | Settles the open region question. Availability of the chosen Bedrock model in us-east-1 is still to be checked |
 | D-38 | In the demo profile, audit storage must be fully deletable at teardown. Audit logging stays on and application users still cannot edit or delete entries. Production keeps tamper-resistant storage | Founder, 2026-12-06 | The one recorded exception to P-03, FR-AUD-01 and P-10. Risk accepted: lower tamper-evidence for a few hours of simulated data |
 | D-39 | The plant simulator runs as pods on a small EKS Fargate cluster in the plant-side account. ECS is not used anywhere | Founder, 2026-12-06 | Replaces the "Fargate task" label in the HLD and accounts diagrams |
 | D-40 | The chatbot stays in version 1 and in the full design, as decided in D-27. Build order within version 1 is unchanged | Founder, 2026-12-06 | None |
-| D-41 | Spending: the USD 50 monthly placeholder (D-06) is replaced by a per-demonstration limit and a budget alert. The amount is not yet set. Production is not run, so it incurs no spend | Founder, 2026-12-06 (intent), amount to be set | Rewords D-06, NFR-CST-01 and C-04 in v0.3 |
+| D-41 | Spending: the USD 50 monthly placeholder (D-06) is replaced by a per-demonstration limit and a budget alert. Production is not run, so it incurs no spend. The founder asked for an average estimate (section 11.1) and has not set a limit | Founder, 2026-12-06 (intent). Limit not set | Rewords D-06, NFR-CST-01 and C-04 in v0.3 |
+
+### 11.1 Average cost estimate for the demo profile
+
+This is an estimate for planning, not a quote. Rates are AWS list prices for us-east-1. Pod sizes and the running time are my assumptions.
+
+| Item | Basis | Per hour running | Verified |
+| --- | --- | --- | --- |
+| EKS control plane, 2 clusters (main and plant side) | USD 0.10 per cluster per hour | 0.20 | Yes, AWS EKS pricing |
+| Fargate pods, about 14 at 0.5 vCPU and 1 GB | USD 0.04048 per vCPU-hour and USD 0.004445 per GB-hour | 0.35 | Yes, AWS Fargate pricing |
+| Aurora Serverless v2 at the minimum of 0.5 ACU | About USD 0.12 per ACU-hour | 0.06 | Partly. Figure from an AWS re:Post answer citing January 2024. Confirm |
+| WAF, 1 web ACL and about 6 rules | USD 5 per ACL and USD 1 per rule per month, prorated hourly | 0.02 | Yes, AWS WAF pricing |
+| Load balancer, VPC endpoints, Kinesis stream, GuardDuty, Inspector, Config, managed Prometheus and Grafana, CloudWatch, Bedrock use | Not yet priced | About 0.40 (allowance) | No |
+| Total | | About 1.00 (range 0.70 to 1.50) | |
+
+| Scenario | Estimate |
+| --- | --- |
+| One 4-hour demonstration, including set-up and the smoke test | About USD 4 (range 3 to 6) |
+| Four demonstrations in a month | About USD 16 (range 12 to 24) |
+| Showcase (static site and recorded walkthrough, always on) | Expected to be under USD 1 a month. Not yet priced |
+| Local | Free |
+| Stack left running by mistake | About USD 24 a day, so teardown and the alert matter |
+
+Proposed alerts, for you to approve: a budget alert at USD 8 for each demonstration run and at USD 25 for the month. A new AWS account may hold promotional credits. I have not checked yours.
